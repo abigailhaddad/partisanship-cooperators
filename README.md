@@ -4,7 +4,8 @@ How often do a Democrat and a Republican vote together as much as two members of
 
 This tries to reproduce [Andris et al. 2015](https://doi.org/10.1371/journal.pone.0123507), which covers 1949-2012, and adds the Congresses since.
 
-Questions about the paper: [QUESTIONS.md](QUESTIONS.md)
+- What has changed since the paper: [CHANGES.md](CHANGES.md)
+- Questions about the paper: [QUESTIONS.md](QUESTIONS.md)
 
 ## Method
 
