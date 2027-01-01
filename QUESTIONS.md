@@ -46,6 +46,8 @@
 | 111th | 1094 | 1371 | 1327 | 1315 |
 | 112th | 838 | 1508 | 1508 | 1497 |
 
+Code: [`load`](coop/core.py#L13-L34), [`Pairs`](coop/core.py#L37-L56), [`coop_mask`](coop/questions.py#L59-L64)
+
 ## 2. Is George Miller (CA-7) a Republican in the counts?
 
 S1 Table:
@@ -55,6 +57,8 @@ S1 Table:
 | 105th | Rep. George Miller [R-CA-7] | 1501 | 1332 | 1503 | 170 | 171 |
 | 106th | Rep. George Miller [R-CA-7] | 2477 | 2295 | 2477 | 182 | 182 |
 
+Code: [`s1_table`](coop/paper.py#L25-L39), [`recoded`](coop/questions.py#L67-L73), [`coop_mask`](coop/questions.py#L59-L64)
+
 ## 3. Number of pairs
 
 > There are a total of 3,424,343 cross-party (CP) pairs
@@ -63,6 +67,8 @@ S1 Table:
 |---|---|---|
 | Cross-party | 3,424,343 | 1,513,381 |
 | Same-party | 2,239,357 | 1,608,632 |
+
+Code: [`table1`](coop/paper.py#L12-L22), [`pair_totals`](coop/questions.py#L40-L44)
 
 ## 4. The probability column
 
@@ -76,6 +82,8 @@ S1 Table:
 
 All 32 rows are half of cooperators / (D x R).
 
+Code: [`table1`](coop/paper.py#L12-L22), [`cooperator_share`](coop/questions.py#L47-L51)
+
 ## 5. Abstentions and Independents
 
 > Abstentions are relatively rare, and are counted as ‘nays’
@@ -87,6 +95,8 @@ All 32 rows are half of cooperators / (D x R).
 | Yea and nay only, no Independents | 8 | 0.9% |
 | Yea and nay only, Independents cross-party | 5 | 1.8% |
 | Abstentions as nay, no Independents | 0 | 97.6% |
+
+Code: [`coop_mask`](coop/questions.py#L59-L64), [`abstain_as_nay`](coop/questions.py#L76-L89)
 
 ## 6. How was the threshold calculated?
 
@@ -129,7 +139,9 @@ We match 4 of 32, using the largest gap between the cumulative distributions.
 | 111th | 1094 | 1080 |
 | 112th | 838 | 840 |
 
-## 7. Which vote files and code?
+Code: [`threshold`](coop/core.py#L59-L67)
+
+## 7. Which vote files?
 
 > as provided by the United States Office of the Clerk of the U.S. House of Representatives via Govtrak
 
@@ -148,4 +160,4 @@ Gaps over 2%, counting at or above:
 | 106th | 2477 | 2295 | -7.3% | 1214 | 1209 |
 | 111th | 1371 | 1327 | -3.2% | 1655 | 1647 |
 
-Is your code available?
+Code: [`load`](coop/core.py#L13-L34), [`coop_mask`](coop/questions.py#L59-L64)

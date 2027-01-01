@@ -4,12 +4,15 @@ Every number is computed here or parsed from the published files. Quotes are
 checked against the article text, so a misquote stops the run.
 """
 import html
+import inspect
 import re
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from .core import Pairs, load
+from . import paper
+from .core import Pairs, load, threshold as crossing
 from .download import DATA, DOI, PAPER, ROOT
 
 RECODE = {105: ("MILLER, George", "CA"), 106: ("MILLER, George", "CA")}
@@ -22,6 +25,30 @@ def quote(text, q):
 
 def nth(c):
     return f"{c}{'th' if 10 <= c % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(c % 10, 'th')}"
+
+
+def code(*functions):
+    """Links to the exact lines of each function, recomputed on every run."""
+    out = []
+    for f in functions:
+        lines, start = inspect.getsourcelines(f)
+        path = Path(inspect.getsourcefile(f)).resolve().relative_to(ROOT).as_posix()
+        out.append(f"[`{f.__name__}`]({path}#L{start}-L{start + len(lines) - 1})")
+    return "Code: " + ", ".join(out)
+
+
+def pair_totals(t1):
+    """Cross-party and same-party pairs implied by Table 1's Democrats and Republicans."""
+    cross = int((t1.D * t1.R).sum())
+    same = int((t1.D * (t1.D - 1) // 2 + t1.R * (t1.R - 1) // 2).sum())
+    return cross, same
+
+
+def cooperator_share(t1):
+    """Cooperators / (D x R), and a check that Table 1 prints half of it in every row."""
+    share = t1.coop / (t1.D * t1.R)
+    assert ((t1.prob - share / 2).abs() <= 0.0006).all()
+    return share
 
 
 def md(rows, head):
@@ -93,10 +120,8 @@ def main(res):
         miller.append((nth(c), row.who, paper_n[c], counts["at"][c], int(as_r.sum()),
                        row.appearances, int(p.appearances(as_r, len(m))[k])))
 
-    cross = int((t1.D * t1.R).sum())
-    same = int((t1.D * (t1.D - 1) // 2 + t1.R * (t1.R - 1) // 2).sum())
-    share = t1.coop / (t1.D * t1.R)
-    assert ((t1.prob - share / 2).abs() <= 0.0006).all()
+    cross, same = pair_totals(t1)
+    share = cooperator_share(t1)
     top = share.loc[[c for c in t1.index if t1.prob[c] == t1.prob.max()]].index[0]
 
     parts = [
@@ -110,16 +135,19 @@ def main(res):
            ("Our count", f"Exact matches, of {len(t1)}", "Median gap")),
         md([(nth(c), t1.threshold[c], paper_n[c], n["at"][c], n["strict"][c]) for c in t1.index],
            ("Congress", "Threshold", "Table 1", "At or above", "Strictly above")),
+        code(load, Pairs, coop_mask),
 
         "## 2. Is George Miller (CA-7) a Republican in the counts?",
         "S1 Table:",
         md(miller, ("Congress", "S1 Table entry", "S1 total", "Our total, Miller D", "Our total, Miller R",
                     "S1 appearances", "Ours, Miller R")),
+        code(paper.s1_table, recoded, coop_mask),
 
         "## 3. Number of pairs",
         quote(text, "There are a total of 3,424,343 cross-party (CP) pairs"),
         md([("Cross-party", "3,424,343", f"{cross:,}"), ("Same-party", "2,239,357", f"{same:,}")],
            ("Pairs, 81st-112th", "Paper", "From Table 1's Democrats and Republicans")),
+        code(paper.table1, pair_totals),
 
         "## 4. The probability column",
         quote(text, "Probability of a CP pair Appearing Above the Threshold"),
@@ -128,6 +156,7 @@ def main(res):
              f"{100 * t1.prob[top]:.1f}%")],
            ("Congress", "Cooperators", "D x R", "Cooperators / (D x R)", "Table 1")),
         f"All {len(t1)} rows are half of cooperators / (D x R).",
+        code(paper.table1, cooperator_share),
 
         "## 5. Abstentions and Independents",
         quote(text, "Abstentions are relatively rare, and are counted as \u2018nays\u2019"),
@@ -136,6 +165,7 @@ def main(res):
             ("Yea and nay only, Independents cross-party", *fit("independents")),
             ("Abstentions as nay, no Independents", *fit("abstain"))],
            ("Our count (at or above)", "Exact matches", "Median gap")),
+        code(coop_mask, abstain_as_nay),
 
         "## 6. How was the threshold calculated?",
         quote(text, "a threshold value is defined as the crossing point between dueling frequency "
@@ -143,14 +173,15 @@ def main(res):
         f"We match {int((table.threshold[t1.index] == t1.threshold).sum())} of {len(t1)}, using the largest "
         "gap between the cumulative distributions.",
         md([(nth(c), t1.threshold[c], table.threshold[c]) for c in t1.index], ("Congress", "Table 1", "Ours")),
+        code(crossing),
 
-        "## 7. Which vote files and code?",
+        "## 7. Which vote files?",
         quote(text, "as provided by the United States Office of the Clerk of the U.S. House of Representatives via Govtrak"),
         "Gaps over 2%, counting at or above:",
         md([(nth(c), paper_n[c], n["at"][c], f"{100 * (n['at'][c] / paper_n[c] - 1):+.1f}%",
              t1.votes[c], table.votes[c]) for c in t1.index if abs(n["at"][c] / paper_n[c] - 1) > .02],
            ("Congress", "Table 1", "Ours", "Gap", "Votes, Table 1", "Votes, ours")),
-        "Is your code available?",
+        code(load, coop_mask),
     ]
     (ROOT / "QUESTIONS.md").write_text("\n\n".join(parts) + "\n")
     print("QUESTIONS.md written")
