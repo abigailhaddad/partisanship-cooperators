@@ -1,69 +1,52 @@
-# Cross-party "cooperators" in the U.S. House
+# Cross-party voting in the U.S. House
 
-How often do a Democrat and a Republican vote together more than a typical same-party pair?
-Reproduces Andris et al. 2015, [The Rise of Partisanship and Super-Cooperators in the U.S. House of Representatives](https://doi.org/10.1371/journal.pone.0123507) (81st-112th Congresses), and extends it through the 119th.
+How often do a Democrat and a Republican vote together as much as two members of the same party?
 
-Questions about the paper: [QUESTIONS.md](QUESTIONS.md).
+This redoes [Andris et al. 2015](https://doi.org/10.1371/journal.pone.0123507), which covers 1949-2012, and adds the Congresses since.
 
-## Run
-
-    uv run python run.py            # download, compute, figures, checks
-    uv run python run.py --refresh  # also re-download the newest Congress
-
-Needs `pdftotext` (poppler) on the PATH.
-
-The first run downloads the inputs into `data/`. Results go to `out/`.
-A new Congress is added by extending `CONGRESSES` in `coop/download.py`.
-
-## Sources
-
-- Roll calls and members: [Voteview](https://voteview.com/data)
-- Paper tables and supplements: PLOS
-- Bills, 81st-117th: [Brookings Vital Statistics, Table 6-1](https://www.brookings.edu/wp-content/uploads/2024/11/6-1-Full.pdf)
-- Bills, 118th on: [GovInfo bill status](https://www.govinfo.gov/bulkdata/BILLSTATUS), compared with Senate
-  [Résumés of Congressional Activity](https://www.senate.gov/legislative/ResumesofCongressionalActivity1947present.htm)
-- Spot check: [House Clerk](https://clerk.house.gov/Votes) roll call XML
-
-Inputs are pinned by SHA-256 in `data_sha256.txt`; a changed file stops the run.
+Questions about the paper: [QUESTIONS.md](QUESTIONS.md)
 
 ## Method
 
-- Recorded yea and nay votes only. Delegates and the President are excluded.
-- A pair agrees when both vote yea or both vote nay.
-- Cross-party pairs are Democrat-Republican. Independents are in no pair.
-- The threshold is where the cross-party and same-party probability densities cross. Pairs at or above
-  it are cooperators.
-- Pairs that never voted the same way are left out of the averages and Figure 1, as in the paper.
-- A party switcher is one person, with the party held at their first vote of that Congress.
+- For each Congress, count how often each pair of members voted the same way (yea or nay).
+- Find the threshold: the number of agreements where the cross-party and same-party distributions cross.
+- A Democrat and a Republican at or above it are "cooperators."
 
-## Where this differs from the paper
+Choices that affect the numbers:
 
-- The paper says abstentions count as nays. Yea and nay only is what matches its tables.
-- Data comes from Voteview, not GovTrak, so member and vote counts differ slightly.
-- The paper does not say whether a pair exactly at the threshold counts. It is counted here,
-  because that reproduces most of the paper's numbers. A few single-member counts (for example
-  Griffith in the 111th) fit "strictly above" better.
-- The paper does not apply one rule to party switchers. Each difference is listed by the checks or in `out/table1_vs_paper.csv`.
-- Errors in the paper are reproduced as checks in `coop/verify.py`.
-- Figure 2 draws only the largest connected group, with a different layout algorithm.
-- Figure 4 axes use base-10 logs, which reproduces the paper's printed slopes.
+- Delegates and the President are left out. Independents are in no pair.
+- A member who switched parties keeps the party of their first vote that Congress.
+- Pairs that never voted the same way are left out of the averages and Figure 1.
 
-## Weaknesses
+## Run
 
-- Bill counts come from two sources: Brookings through the 117th, GovInfo after.
-- The newest Congress's bill counts may still change.
-- Procedural and unanimous votes are counted like any other.
-- Agreement counts depend on attendance. `out/table1.csv` also has rate-based columns.
-- The Clerk comparison is a sample, and covers only recent Congresses.
+    uv run python run.py
+
+This downloads the data, writes results to `out/`, writes `QUESTIONS.md` and runs the checks.
+It needs [uv](https://docs.astral.sh/uv/) and `pdftotext`.
+Add `--refresh` to get the newest data.
+
+## Data
+
+- Votes and members: [Voteview](https://voteview.com/data)
+- Bills through 2022: [Brookings](https://www.brookings.edu/wp-content/uploads/2024/11/6-1-Full.pdf)
+- Bills since 2023: [GovInfo](https://www.govinfo.gov/bulkdata/BILLSTATUS)
+
+## Limits
+
+- My numbers do not match the paper's in every Congress.
+- Procedural and unanimous votes count like any other.
+- Members who miss votes agree with others less often.
+- The newest bill counts may still change.
 
 ## Figures
 
-![fig1_pair_agreement](out/fig1_pair_agreement.png)
+![Agreements per pair](out/fig1_pair_agreement.png)
 
-![fig2_networks](out/fig2_networks.png)
+![Cooperator networks](out/fig2_networks.png)
 
-![fig3_over_time](out/fig3_over_time.png)
+![Disagreement and cooperators over time](out/fig3_over_time.png)
 
-![fig4_bills](out/fig4_bills.png)
+![Bills and cooperators](out/fig4_bills.png)
 
-![fig_agreement_rates](out/fig_agreement_rates.png)
+![Agreement rates](out/fig_agreement_rates.png)
