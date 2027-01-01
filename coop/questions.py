@@ -126,21 +126,21 @@ def main(res):
 
     parts = [
         "# Questions about Andris et al. 2015",
-        f"[Paper](https://doi.org/{DOI}). Our numbers use [Voteview](https://voteview.com/data) data and "
+        f"[Paper](https://doi.org/{DOI}). My numbers use [Voteview](https://voteview.com/data) data and "
         "[this code](coop/questions.py). Quoted text is from the paper.",
 
         "## 1. Does \"above the threshold\" include pairs at the threshold?",
         quote(text, "Cross-party (CP) pairs above the threshold value (Table 1) are distinguished as cooperators."),
         md([("At or above", *fit("at")), ("Strictly above", *fit("strict"))],
-           ("Our count", f"Exact matches, of {len(t1)}", "Median gap")),
+           ("My count", f"Exact matches, of {len(t1)}", "Median gap")),
         md([(nth(c), t1.threshold[c], paper_n[c], n["at"][c], n["strict"][c]) for c in t1.index],
            ("Congress", "Threshold", "Table 1", "At or above", "Strictly above")),
         code(load, Pairs, coop_mask),
 
         "## 2. Is George Miller (CA-7) a Republican in the counts?",
         "S1 Table:",
-        md(miller, ("Congress", "S1 Table entry", "S1 total", "Our total, Miller D", "Our total, Miller R",
-                    "S1 appearances", "Ours, Miller R")),
+        md(miller, ("Congress", "S1 Table entry", "S1 total", "My total, Miller D", "My total, Miller R",
+                    "S1 appearances", "Mine, Miller R")),
         code(paper.s1_table, recoded, coop_mask),
 
         "## 3. Number of pairs",
@@ -164,15 +164,15 @@ def main(res):
         md([("Yea and nay only, no Independents", *fit("at")),
             ("Yea and nay only, Independents cross-party", *fit("independents")),
             ("Abstentions as nay, no Independents", *fit("abstain"))],
-           ("Our count (at or above)", "Exact matches", "Median gap")),
+           ("My count (at or above)", "Exact matches", "Median gap")),
         code(coop_mask, abstain_as_nay),
 
         "## 6. How was the threshold calculated?",
         quote(text, "a threshold value is defined as the crossing point between dueling frequency "
                     "distributions (i.e. histograms) of CP and SP pair roll call agreements"),
-        f"We match {int((table.threshold[t1.index] == t1.threshold).sum())} of {len(t1)}, using the largest "
+        f"I match {int((table.threshold[t1.index] == t1.threshold).sum())} of {len(t1)}, using the largest "
         "gap between the cumulative distributions.",
-        md([(nth(c), t1.threshold[c], table.threshold[c]) for c in t1.index], ("Congress", "Table 1", "Ours")),
+        md([(nth(c), t1.threshold[c], table.threshold[c]) for c in t1.index], ("Congress", "Table 1", "Mine")),
         code(crossing),
 
         "## 7. Which vote files?",
@@ -180,7 +180,7 @@ def main(res):
         "Gaps over 2%, counting at or above:",
         md([(nth(c), paper_n[c], n["at"][c], f"{100 * (n['at'][c] / paper_n[c] - 1):+.1f}%",
              t1.votes[c], table.votes[c]) for c in t1.index if abs(n["at"][c] / paper_n[c] - 1) > .02],
-           ("Congress", "Table 1", "Ours", "Gap", "Votes, Table 1", "Votes, ours")),
+           ("Congress", "Table 1", "Mine", "Gap", "Votes, Table 1", "Votes, mine")),
         code(load, coop_mask),
     ]
     (ROOT / "QUESTIONS.md").write_text("\n\n".join(parts) + "\n")

@@ -1,12 +1,12 @@
 # Questions about Andris et al. 2015
 
-[Paper](https://doi.org/10.1371/journal.pone.0123507). Our numbers use [Voteview](https://voteview.com/data) data and [this code](coop/questions.py). Quoted text is from the paper.
+[Paper](https://doi.org/10.1371/journal.pone.0123507). My numbers use [Voteview](https://voteview.com/data) data and [this code](coop/questions.py). Quoted text is from the paper.
 
 ## 1. Does "above the threshold" include pairs at the threshold?
 
 > Cross-party (CP) pairs above the threshold value (Table 1) are distinguished as cooperators.
 
-| Our count | Exact matches, of 32 | Median gap |
+| My count | Exact matches, of 32 | Median gap |
 |---|---|---|
 | At or above | 8 | 0.9% |
 | Strictly above | 0 | 2.4% |
@@ -52,7 +52,7 @@ Code: [`load`](coop/core.py#L13-L34), [`Pairs`](coop/core.py#L37-L56), [`coop_ma
 
 S1 Table:
 
-| Congress | S1 Table entry | S1 total | Our total, Miller D | Our total, Miller R | S1 appearances | Ours, Miller R |
+| Congress | S1 Table entry | S1 total | My total, Miller D | My total, Miller R | S1 appearances | Mine, Miller R |
 |---|---|---|---|---|---|---|
 | 105th | Rep. George Miller [R-CA-7] | 1501 | 1332 | 1503 | 170 | 171 |
 | 106th | Rep. George Miller [R-CA-7] | 2477 | 2295 | 2477 | 182 | 182 |
@@ -90,7 +90,7 @@ Code: [`table1`](coop/paper.py#L12-L22), [`cooperator_share`](coop/questions.py#
 
 > Independents are rare and are included as CP with all other non-Independents.
 
-| Our count (at or above) | Exact matches | Median gap |
+| My count (at or above) | Exact matches | Median gap |
 |---|---|---|
 | Yea and nay only, no Independents | 8 | 0.9% |
 | Yea and nay only, Independents cross-party | 5 | 1.8% |
@@ -102,9 +102,9 @@ Code: [`coop_mask`](coop/questions.py#L59-L64), [`abstain_as_nay`](coop/question
 
 > a threshold value is defined as the crossing point between dueling frequency distributions (i.e. histograms) of CP and SP pair roll call agreements
 
-We match 4 of 32, using the largest gap between the cumulative distributions.
+I match 4 of 32, using the largest gap between the cumulative distributions.
 
-| Congress | Table 1 | Ours |
+| Congress | Table 1 | Mine |
 |---|---|---|
 | 81st | 124 | 123 |
 | 82nd | 76 | 78 |
@@ -147,7 +147,7 @@ Code: [`threshold`](coop/core.py#L59-L67)
 
 Gaps over 2%, counting at or above:
 
-| Congress | Table 1 | Ours | Gap | Votes, Table 1 | Votes, ours |
+| Congress | Table 1 | Mine | Gap | Votes, Table 1 | Votes, mine |
 |---|---|---|---|---|---|
 | 81st | 6383 | 6564 | +2.8% | 274 | 275 |
 | 82nd | 10552 | 11442 | +8.4% | 180 | 181 |
