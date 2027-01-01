@@ -72,7 +72,7 @@ def pair_rates(a, votes):
 
 def snapshots(table, arrays):
     shown = [*SNAPSHOTS, table.index[-1]]
-    fig, axes = plt.subplots(len(shown), 1, figsize=(10, 7), sharex=True)
+    fig, axes = plt.subplots(len(shown), 1, figsize=(10, 7), sharex=True, sharey=True)
     bins = np.linspace(0, 1, 51)
     for ax, c in zip(axes, shown):
         cross, same = pair_rates(arrays[c], table.votes[c])
@@ -83,6 +83,7 @@ def snapshots(table, arrays):
         ax.spines["left"].set_visible(False)
         ax.tick_params(length=0)
     axes[0].legend(frameon=False)
+    fig.supylabel("Share of that group's pairs (same scale in each panel)", fontsize=10, color=MUTED)
     axes[-1].xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
     axes[-1].set_xlabel("Share of votes on which a pair agreed")
     fig.tight_layout()
@@ -153,6 +154,10 @@ def main(res, top=10):
                    "Members in a cooperator pair |", "|---|---|---|---|---|", *(row(c) for c in (*SNAPSHOTS, new))]),
         f"Agreement is the share of votes both members cast. Pairs who both voted on fewer than "
         f"{MIN_SHARED:.0%} of votes are left out. Each Congress holds different votes.",
+        "Pairs that are cooperators is cooperators / (Democrats x Republicans), using thresholds I calculated. "
+        "The paper prints half of that share ([question 4](QUESTIONS.md#4-the-probability-column)).",
+        "A member who switched parties keeps the party of their first vote that Congress. This explains several "
+        "of the high dots in the third chart, such as in 1995-96.",
         "![Agreement over time](out/changes_agreement.png)",
         "![Three snapshots](out/changes_snapshots.png)",
         "![Every member](out/changes_members.png)",
@@ -161,6 +166,8 @@ def main(res, top=10):
         "\n".join(["| Member | Party | State | Cooperator pairs |", "|---|---|---|---|",
                    *(f"| {r.name} | {r.party} | {r.state} | {r.appearances} of {r.total} |"
                      for r in best.itertuples(index=False))]),
+        *(["Kiley later appears in Voteview as an Independent and is counted here as a Republican."]
+          if (best.name.str.startswith("KILEY,") & (best.congress == 119)).any() else []),
         "How these are counted: [README](README.md#method). Code: [`coop/changes.py`](coop/changes.py).",
     ]
     (ROOT / "CHANGES.md").write_text("\n\n".join(parts) + "\n")

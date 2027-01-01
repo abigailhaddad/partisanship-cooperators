@@ -10,6 +10,10 @@ The paper stops at the 112th Congress (2011-12). The newest here is the 119th (2
 
 Agreement is the share of votes both members cast. Pairs who both voted on fewer than 25% of votes are left out. Each Congress holds different votes.
 
+Pairs that are cooperators is cooperators / (Democrats x Republicans), using thresholds I calculated. The paper prints half of that share ([question 4](QUESTIONS.md#4-the-probability-column)).
+
+A member who switched parties keeps the party of their first vote that Congress. This explains several of the high dots in the third chart, such as in 1995-96.
+
 ![Agreement over time](out/changes_agreement.png)
 
 ![Three snapshots](out/changes_snapshots.png)
@@ -32,5 +36,7 @@ Agreement is the share of votes both members cast. Pairs who both voted on fewer
 | GOLDEN, Jared | D | ME | 3 of 118 |
 | KILEY, Kevin | R | CA | 3 of 118 |
 | LALOTA, Nicholas | R | NY | 3 of 118 |
+
+Kiley later appears in Voteview as an Independent and is counted here as a Republican.
 
 How these are counted: [README](README.md#method). Code: [`coop/changes.py`](coop/changes.py).
